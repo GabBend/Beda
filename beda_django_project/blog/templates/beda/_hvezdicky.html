@@ -1,0 +1,6 @@
+{% if zakazka.hvezdicky %}
+<p class="zakazka-hvezdicky">
+    <span class="is-sr-only">Hodnocení {{ zakazka.hvezdicky }} z 5</span>
+    <span aria-hidden="true">{% for cislo in "12345" %}{% if forloop.counter <= zakazka.hvezdicky %}★{% else %}☆{% endif %}{% endfor %}</span>
+</p>
+{% endif %}

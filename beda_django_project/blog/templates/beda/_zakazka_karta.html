@@ -1,0 +1,18 @@
+<article>
+    <a class="zakazka-karta" href="{% url 'zakazka_detail' zakazka.pk %}">
+        {% with fotky=zakazka.fotografie.all %}
+        {% with fotka=fotky.0 %}
+        {% if fotka %}
+        <img src="{% url 'foto_zakazky' fotka.pk %}" alt="{{ fotka.popisek }}"
+            width="{{ fotka.sirka }}" height="{{ fotka.vyska }}" loading="lazy" decoding="async">
+        {% endif %}
+        {% endwith %}
+        <div class="p-4">
+            <h3 class="title is-5 mb-2">{{ zakazka.nazev }}</h3>
+            {% include "beda/_hvezdicky.html" %}
+            {% if zakazka.recenze %}<p class="mt-2">„{{ zakazka.recenze|truncatechars:125 }}“</p>{% endif %}
+            {% if fotky %}<p class="is-size-7 mt-2">Počet fotek: {{ fotky|length }}</p>{% endif %}
+        </div>
+        {% endwith %}
+    </a>
+</article>

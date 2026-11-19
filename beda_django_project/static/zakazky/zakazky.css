@@ -1,0 +1,74 @@
+.zakazky-sekce {
+    margin-block: 1.5rem 3rem;
+}
+
+.zakazky-pas,
+.zakazka-galerie {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: .25rem .25rem 1rem;
+    margin-bottom: .75rem;
+}
+
+.zakazky-pas > *,
+.zakazka-galerie > * {
+    scroll-snap-align: start;
+}
+
+.zakazky-mrizka {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+}
+
+.zakazka-karta {
+    height: 100%;
+    display: block;
+    overflow: hidden;
+    border: 1px solid #dadada;
+    border-radius: .75rem;
+    color: inherit;
+}
+
+.zakazka-karta img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.zakazka-galerie img {
+    display: block;
+    width: 100%;
+    height: clamp(12rem, 60vw, 30rem);
+    object-fit: contain;
+    background: #f4f4f4;
+    border-radius: .5rem;
+}
+
+.zakazka-hvezdicky {
+    color: #986000;
+    letter-spacing: .12em;
+}
+
+.zakazky-ovladani {
+    display: flex;
+    gap: .5rem;
+}
+
+.zakazky-ovladani[hidden] {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .zakazky-pas { grid-auto-columns: calc((100% - 1rem) / 2); }
+    .zakazka-galerie { grid-auto-columns: 65%; }
+}
+
+@media (min-width: 1000px) {
+    .zakazky-pas { grid-auto-columns: calc((100% - 2rem) / 3); }
+}

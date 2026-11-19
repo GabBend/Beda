@@ -153,3 +153,5 @@ CACHES = {
         "LOCATION": "unique-divilidi",
     }
 }
+
+MEDIA_ROOT = BASE_DIR / "media"

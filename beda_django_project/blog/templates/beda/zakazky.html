@@ -1,0 +1,25 @@
+{% extends "beda/_base.html" %}
+{% load static %}
+{% block title %}Zakázky a recenze | Béďa spol.{% endblock %}
+{% block canonical %}https://www.bedaspol.cz{% url 'zakazky_prehled' %}{% if stranka.number > 1 %}?strana={{ stranka.number }}{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'zakazky/zakazky.css' %}">{% endblock %}
+{% block content %}
+<section class="zakazky-sekce">
+    <a href="{% url 'photo' %}">← Foto</a>
+    <h1 class="title mt-4">Zakázky a recenze</h1>
+    <div class="zakazky-mrizka">
+        {% for zakazka in stranka %}
+            {% include "beda/_zakazka_karta.html" %}
+        {% empty %}
+            <p>Zatím tu nejsou žádné nové zakázky.</p>
+        {% endfor %}
+    </div>
+    {% if stranka.has_other_pages %}
+    <nav class="buttons mt-5" aria-label="Stránkování zakázek">
+        {% if stranka.has_previous %}<a class="button" href="?strana={{ stranka.previous_page_number }}">← Předchozí</a>{% endif %}
+        <span class="px-2">Strana {{ stranka.number }} z {{ stranka.paginator.num_pages }}</span>
+        {% if stranka.has_next %}<a class="button" href="?strana={{ stranka.next_page_number }}">Další →</a>{% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

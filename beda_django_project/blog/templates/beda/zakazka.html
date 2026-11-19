@@ -1,0 +1,51 @@
+{% extends "beda/_base.html" %}
+{% load static %}
+{% block title %}{{ zakazka.nazev }} | Béďa spol.{% endblock %}
+{% block canonical %}https://www.bedaspol.cz{% url 'zakazka_detail' zakazka.pk %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'zakazky/zakazky.css' %}">{% endblock %}
+{% block content %}
+<article class="zakazky-sekce">
+    <a href="{% url 'photo' %}">← Foto</a> · <a href="{% url 'zakazky_prehled' %}">Všechny zakázky</a>
+    <h1 class="title mt-4">{{ zakazka.nazev }}</h1>
+    {% with fotky=zakazka.fotografie.all %}
+    {% if fotky %}
+    <section aria-label="Galerie zakázky" data-posuv>
+        {% include "beda/_posuv_ovladani.html" with id_pasu="fotky-zakazky" %}
+        <div id="fotky-zakazky" class="zakazka-galerie pswp-gallery" data-posuv-pas tabindex="0" role="region" aria-label="Fotky zakázky">
+            {% for fotka in fotky %}
+            <figure>
+                <a href="{% url 'foto_zakazky' fotka.pk %}" data-pswp-width="{{ fotka.sirka }}"
+                    data-pswp-height="{{ fotka.vyska }}" aria-label="Zvětšit fotku {{ forloop.counter }}{% if fotka.popisek %} – {{ fotka.popisek }}{% endif %}">
+                    <img src="{% url 'foto_zakazky' fotka.pk %}" alt="{{ fotka.popisek|default:zakazka.nazev }}"
+                        width="{{ fotka.sirka }}" height="{{ fotka.vyska }}" loading="lazy" decoding="async">
+                </a>
+                {% if fotka.popisek %}<figcaption>{{ fotka.popisek }}</figcaption>{% endif %}
+            </figure>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    {% endwith %}
+    {% if zakazka.popis %}<div class="content">{{ zakazka.popis|linebreaks }}</div>{% endif %}
+    {% if zakazka.hvezdicky or zakazka.recenze %}
+    <section class="mt-4" aria-labelledby="hodnoceni">
+        <h2 id="hodnoceni" class="title is-5 mb-2">Hodnocení zákazníka</h2>
+        {% include "beda/_hvezdicky.html" %}
+        {% if zakazka.recenze %}<blockquote>{{ zakazka.recenze|linebreaks }}</blockquote>{% endif %}
+        {% if zakazka.podpis %}<p>— {{ zakazka.podpis }}</p>{% endif %}
+    </section>
+    {% endif %}
+</article>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'zakazky/posuv.js' %}" defer></script>
+<script type="module">
+    import PhotoSwipeLightbox from 'https://unpkg.com/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.js';
+
+    new PhotoSwipeLightbox({
+        gallery: '#fotky-zakazky',
+        children: 'a',
+        pswpModule: () => import('https://unpkg.com/photoswipe@5.4.4/dist/photoswipe.esm.js')
+    }).init();
+</script>
+{% endblock %}

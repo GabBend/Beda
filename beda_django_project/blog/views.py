@@ -1,10 +1,12 @@
 from datetime import timedelta
 
 from django.db.models import F, Sum
-from django.shortcuts import render
+from django.core.paginator import Paginator
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
-from .models import NavstevaWebu
+from .models import FotografieZakazky, NavstevaWebu, Zakazka
 
 
 def zapocitat_navstevu(request):
@@ -34,7 +36,7 @@ def zapocitat_navstevu(request):
 
 def index(request):
     zapocitat_navstevu(request)
-    return render(request, "beda/index.html")
+    return render(request, "beda/index.html", {"zakazky": verejne_zakazky()[:3]})
 
 
 def zakazkova_vyroba(request):
@@ -72,9 +74,40 @@ def opravy_technickych_textilii(request):
     return render(request, "beda/opravy_technickych_textilii.html")
 
 
+def verejne_zakazky():
+    return Zakazka.objects.filter(zverejnit=True).prefetch_related("fotografie")
+
+
 def photo(request):
     zapocitat_navstevu(request)
-    return render(request, "beda/photo.html")
+    zakazky = verejne_zakazky()[:6]
+    return render(request, "beda/photo.html", {"zakazky": zakazky})
+
+
+def zakazky_prehled(request):
+    zapocitat_navstevu(request)
+    zakazky = verejne_zakazky()
+    stranka = Paginator(zakazky, 12).get_page(request.GET.get("strana"))
+    return render(request, "beda/zakazky.html", {"stranka": stranka})
+
+
+def zakazka_detail(request, pk):
+    zakazka = get_object_or_404(verejne_zakazky(), pk=pk)
+    zapocitat_navstevu(request)
+    return render(request, "beda/zakazka.html", {"zakazka": zakazka})
+
+
+def odpoved_s_fotkou(fotka):
+    try:
+        soubor = fotka.soubor.open("rb")
+    except FileNotFoundError as chyba:
+        raise Http404 from chyba
+    return FileResponse(soubor, content_type="image/webp", headers={"Cache-Control": "no-cache"})
+
+
+def foto_zakazky(request, pk):
+    fotka = get_object_or_404(FotografieZakazky, pk=pk, zakazka__zverejnit=True)
+    return odpoved_s_fotkou(fotka)
 
 
 def contact(request):

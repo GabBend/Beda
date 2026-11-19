@@ -18,6 +18,7 @@ atypických výrobků přesně na míru.{% endblock %}
 
 
 {% block head %}
+<link rel="stylesheet" href="{% static 'zakazky/zakazky.css' %}">
 <style>
     .home-page {
         max-width: 1100px;
@@ -476,6 +477,18 @@ atypických výrobků přesně na míru.{% endblock %}
 
     </div>
 
+
+    {% if zakazky %}
+    <section class="zakazky-sekce">
+        <h2 class="title">Nejnovější zakázky</h2>
+        <div class="zakazky-mrizka">
+            {% for zakazka in zakazky %}
+                {% include "beda/_zakazka_karta.html" %}
+            {% endfor %}
+        </div>
+        <a class="button mt-4" href="{% url 'photo' %}">Zakázky a recenze →</a>
+    </section>
+    {% endif %}
 
     <section class="process-section">
         <h2 class="title is-3 section-heading">

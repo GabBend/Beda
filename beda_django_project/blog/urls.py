@@ -41,6 +41,9 @@ urlpatterns = [
         name="opravy_technickych_textilii",
     ),
     path("foto/", views.photo, name="photo"),
+    path("foto/zakazky/", views.zakazky_prehled, name="zakazky_prehled"),
+    path("foto/zakazky/<int:pk>/", views.zakazka_detail, name="zakazka_detail"),
+    path("foto/obrazek/<int:pk>/", views.foto_zakazky, name="foto_zakazky"),
     path("kontakt/", views.contact, name="contact"),
     path(
         "robots.txt",

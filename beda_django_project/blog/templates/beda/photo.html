@@ -5,7 +5,23 @@
 technické šití na míru.{% endblock %}
 {% load static %}
 
+{% block canonical %}https://www.bedaspol.cz{% url 'photo' %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'zakazky/zakazky.css' %}">{% endblock %}
+
 {% block content %}
+<section class="zakazky-sekce"{% if zakazky %} data-posuv{% endif %}>
+    <h1 class="title">Zakázky a recenze</h1>
+    {% if zakazky %}
+    {% include "beda/_posuv_ovladani.html" with id_pasu="nejnovejsi-zakazky" %}
+    <div id="nejnovejsi-zakazky" class="zakazky-pas" data-posuv-pas tabindex="0" role="region" aria-label="Nejnovější zakázky">
+        {% for zakazka in zakazky %}
+            {% include "beda/_zakazka_karta.html" %}
+        {% endfor %}
+    </div>
+    <a class="button" href="{% url 'zakazky_prehled' %}">Všechny zakázky →</a>
+    {% endif %}
+</section>
+
 
 <div id="content2">
     <div id="gallery-row">
@@ -184,6 +200,7 @@ technické šití na míru.{% endblock %}
 {% endblock %}
 
 {% block scripts %}
+<script src="{% static 'zakazky/posuv.js' %}" defer></script>
 <script type="module">
     import PhotoSwipeLightbox from 'https://unpkg.com/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.js';
 
