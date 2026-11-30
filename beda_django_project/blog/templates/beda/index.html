@@ -357,16 +357,14 @@ atypických výrobků přesně na míru.{% endblock %}
         <button class="season-popup-close" id="seasonPopupClose" type="button"
             aria-label="Zavřít upozornění">&times;</button>
 
-        <h2 id="seasonPopupTitle">Nenechávejte opravy na jaro</h2>
+        <h2 id="seasonPopupTitle">Klidné a pohodové Vánoce</h2>
 
         <p>
-            Využijte (pod)zimní období k opravě...
-            <br>
-            Na jaře bývají termíny rychle obsazené.
+            Děkujeme vám za důvěru a přejeme krásné svátky.
         </p>
 
         <a class="button is-dark" href="{% url 'contact' %}">
-            Nezávazně poptat opravu
+            Tým Béďa
         </a>
     </div>
 </div>
@@ -477,18 +475,6 @@ atypických výrobků přesně na míru.{% endblock %}
 
     </div>
 
-
-    {% if zakazky %}
-    <section class="zakazky-sekce">
-        <h2 class="title">Nejnovější zakázky</h2>
-        <div class="zakazky-mrizka">
-            {% for zakazka in zakazky %}
-                {% include "beda/_zakazka_karta.html" %}
-            {% endfor %}
-        </div>
-        <a class="button mt-4" href="{% url 'photo' %}">Zakázky a recenze →</a>
-    </section>
-    {% endif %}
 
     <section class="process-section">
         <h2 class="title is-3 section-heading">
