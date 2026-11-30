@@ -28,14 +28,21 @@ class Zakazka(models.Model):
     recenze = models.TextField("poděkování zákazníka", blank=True)
     podpis = models.CharField("podpis zákazníka", max_length=100, blank=True)
     hvezdicky = models.PositiveSmallIntegerField(
-        "hvězdičky", choices=[(pocet, str(pocet)) for pocet in range(1, 6)],
-        null=True, blank=True,
+        "hvězdičky",
+        choices=[(pocet, str(pocet)) for pocet in range(1, 6)],
+        null=True,
+        blank=True,
+    )
+    poradi = models.PositiveIntegerField(
+        "pořadí",
+        default=1000,
+        help_text="Nižší číslo zobrazí zakázku na webu dříve.",
     )
     zverejnit = models.BooleanField("zveřejnit", default=False)
     vytvoreno = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["-vytvoreno", "-pk"]
+        ordering = ["poradi", "-vytvoreno", "-pk"]
         verbose_name = "zakázka"
         verbose_name_plural = "zakázky"
 
@@ -45,10 +52,14 @@ class Zakazka(models.Model):
 
 class FotografieZakazky(models.Model):
     zakazka = models.ForeignKey(
-        Zakazka, on_delete=models.CASCADE, related_name="fotografie",
+        Zakazka,
+        on_delete=models.CASCADE,
+        related_name="fotografie",
     )
     soubor = models.ImageField(
-        upload_to="zakazky/", width_field="sirka", height_field="vyska",
+        upload_to="zakazky/",
+        width_field="sirka",
+        height_field="vyska",
     )
     sirka = models.PositiveIntegerField()
     vyska = models.PositiveIntegerField()

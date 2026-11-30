@@ -35,7 +35,8 @@ class FotografieZakazkyInline(admin.TabularInline):
     def nahled(self, obj):
         return format_html(
             '<img src="{}" alt="{}" width="100" loading="lazy">',
-            reverse("admin:foto_zakazky_admin", args=[obj.pk]), obj.popisek,
+            reverse("admin:foto_zakazky_admin", args=[obj.pk]),
+            obj.popisek,
         )
 
 
@@ -43,10 +44,20 @@ class FotografieZakazkyInline(admin.TabularInline):
 class ZakazkaAdmin(admin.ModelAdmin):
     form = ZakazkaForm
     inlines = [FotografieZakazkyInline]
-    list_display = ("nazev", "zverejnit", "hvezdicky", "vytvoreno")
+    list_display = ("nazev", "poradi", "zverejnit", "hvezdicky", "vytvoreno")
+    list_editable = ("poradi",)
     list_filter = ("zverejnit",)
     search_fields = ("nazev",)
-    fields = ("nazev", "popis", "recenze", "podpis", "hvezdicky", "nove_fotky", "zverejnit")
+    fields = (
+        "nazev",
+        "popis",
+        "recenze",
+        "podpis",
+        "hvezdicky",
+        "nove_fotky",
+        "poradi",
+        "zverejnit",
+    )
 
     def get_urls(self):
         return [
@@ -59,14 +70,20 @@ class ZakazkaAdmin(admin.ModelAdmin):
         ]
 
     def nahled_fotky(self, request, pk):
-        fotka = get_object_or_404(FotografieZakazky.objects.select_related("zakazka"), pk=pk)
+        fotka = get_object_or_404(
+            FotografieZakazky.objects.select_related("zakazka"), pk=pk
+        )
         if not self.has_view_or_change_permission(request, fotka.zakazka):
             raise PermissionDenied
         return odpoved_s_fotkou(fotka)
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
+        nove_fotky = form.cleaned_data.get("nove_fotky")
+        if not nove_fotky:
+            return
+
         zakazka = form.instance
         poradi = zakazka.fotografie.aggregate(maximum=Max("poradi"))["maximum"] or 0
-        for dalsi_poradi, soubor in enumerate(form.cleaned_data["nove_fotky"], poradi + 1):
+        for dalsi_poradi, soubor in enumerate(nove_fotky, poradi + 1):
             zakazka.fotografie.create(soubor=soubor, poradi=dalsi_poradi)
